@@ -1,0 +1,1 @@
+100% client-side Smart Expense & Budget Tracker built with React, TypeScript, Tailwind, Recharts & Framer Motion. Features live keyword auto-categorization, interactive spending & cashflow charts, budget progress alerts, multi-currency support (PKR/USD/EUR/GBP), CSV import/export, and localStorage persistence.
