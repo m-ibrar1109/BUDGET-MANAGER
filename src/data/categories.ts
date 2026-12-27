@@ -4,7 +4,7 @@ export const categories: Category[] = [
   {
     id: 'food',
     name: 'Food & Dining',
-    color: '#f97316',
+    color: '#257de0',
     icon: 'UtensilsCrossed',
     keywords: [
       'restaurant', 'lunch', 'dinner', 'breakfast', 'brunch', 'cafe', 'coffee', 'cafe',
@@ -19,7 +19,7 @@ export const categories: Category[] = [
   {
     id: 'transport',
     name: 'Transport',
-    color: '#3b82f6',
+    color: '#f47230',
     icon: 'Bus',
     keywords: [
       'uber', 'ola', 'inDrive', 'careem', 'rent a car', 'rentacar', 'taxi', 'bus',
@@ -33,7 +33,7 @@ export const categories: Category[] = [
   {
     id: 'bills',
     name: 'Bills & Utilities',
-    color: '#eab308',
+    color: '#00b894',
     icon: 'Receipt',
     keywords: [
       'electricity', 'electric bill', 'electric', 'water bill', 'water', 'gas bill',
@@ -49,7 +49,7 @@ export const categories: Category[] = [
   {
     id: 'shopping',
     name: 'Shopping',
-    color: '#ec4899',
+    color: '#c98a00',
     icon: 'ShoppingBag',
     keywords: [
       'shopping', 'shop', 'store', 'store purchase', 'purchase', 'buy', 'buying',
@@ -66,7 +66,7 @@ export const categories: Category[] = [
   {
     id: 'education',
     name: 'Education',
-    color: '#8b5cf6',
+    color: '#0891b2',
     icon: 'GraduationCap',
     keywords: [
       'tuition', 'tuition fee', 'school fee', 'college fee', 'university', 'semester',
@@ -82,7 +82,7 @@ export const categories: Category[] = [
   {
     id: 'entertainment',
     name: 'Entertainment',
-    color: '#a855f7',
+    color: '#008a17',
     icon: 'Film',
     keywords: [
       'movie', 'movies', 'cinema', 'theater', 'theatre', 'theatrical', 'game', 'games',
@@ -98,7 +98,7 @@ export const categories: Category[] = [
   {
     id: 'health',
     name: 'Health',
-    color: '#ef4444',
+    color: '#ec4647',
     icon: 'HeartPulse',
     keywords: [
       'hospital', 'clinic', 'doctor', 'medical', 'medicine', 'medicines', 'pharmacy',

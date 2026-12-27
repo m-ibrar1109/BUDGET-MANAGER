@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useMemo } from 'react'
+import { motion, cubicBezier } from 'framer-motion'
 import { TrendingUp, TrendingDown, Wallet, PiggyBank, ArrowUpRight, ArrowDownRight } from 'lucide-react'
 import { useApp } from '../AppContext'
 import { formatCurrency, formatPercentSigned } from '../utils/format'
@@ -33,46 +34,53 @@ export function StatsCards() {
       Math.max(1, previous.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0))
     : 0
 
-  const cards = [
-    {
-      label: 'Total Balance',
-      value: formatCurrency(balance, currency),
-      icon: Wallet,
-      color: 'text-sapphire-500',
-      bg: 'bg-sapphire-50',
-      darkBg: 'dark:bg-sapphire-500/10',
-      change: null,
-    },
-    {
-      label: 'Monthly Spending',
-      value: formatCurrency(monthlySpending, currency),
-      icon: TrendingDown,
-      color: 'text-rose-500',
-      bg: 'bg-rose-50',
-      darkBg: 'dark:bg-rose-500/10',
-      change: formatPercentSigned(spendingChange),
-      changePositive: spendingChange <= 0,
-    },
-    {
-      label: 'Total Income',
-      value: formatCurrency(totalIncome, currency),
-      icon: TrendingUp,
-      color: 'text-emerald-500',
-      bg: 'bg-emerald-50',
-      darkBg: 'dark:bg-emerald-500/10',
-      change: null,
-    },
-    {
-      label: 'Savings Rate',
-      value: `${Math.round(savingsRate * 100)}%`,
-      icon: PiggyBank,
-      color: 'text-amber-500',
-      bg: 'bg-amber-50',
-      darkBg: 'dark:bg-amber-500/10',
-      change: formatPercentSigned(savingsRate - prevSavingsRate),
-      changePositive: savingsRate >= prevSavingsRate,
-    },
-  ]
+  const cards = useMemo(
+    () => [
+      {
+        label: 'Total Balance',
+        rawValue: balance,
+        formatted: formatCurrency(balance, currency),
+        icon: Wallet,
+        color: 'text-accent-700',
+        bg: 'bg-accent-50',
+        darkBg: 'dark:bg-accent-500/10',
+        change: null,
+      },
+      {
+        label: 'Monthly Spending',
+        rawValue: monthlySpending,
+        formatted: formatCurrency(monthlySpending, currency),
+        icon: TrendingDown,
+        color: 'text-error-600',
+        bg: 'bg-error-50',
+        darkBg: 'dark:bg-error-500/10',
+        change: formatPercentSigned(spendingChange),
+        changePositive: spendingChange <= 0,
+      },
+      {
+        label: 'Total Income',
+        rawValue: totalIncome,
+        formatted: formatCurrency(totalIncome, currency),
+        icon: TrendingUp,
+        color: 'text-success-600',
+        bg: 'bg-success-50',
+        darkBg: 'dark:bg-success-500/10',
+        change: null,
+      },
+      {
+        label: 'Savings Rate',
+        rawValue: Math.round(savingsRate * 100),
+        formatted: `${Math.round(savingsRate * 100)}%`,
+        icon: PiggyBank,
+        color: 'text-warning-600',
+        bg: 'bg-warning-50',
+        darkBg: 'dark:bg-warning-500/10',
+        change: formatPercentSigned(savingsRate - prevSavingsRate),
+        changePositive: savingsRate >= prevSavingsRate,
+      },
+    ],
+    [balance, currency, monthlySpending, totalIncome, savingsRate, spendingChange, prevSavingsRate],
+  )
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -81,17 +89,18 @@ export function StatsCards() {
         return (
           <motion.div
             key={card.label}
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.06, duration: 0.4 }}
+            transition={{ delay: i * 0.035, duration: 0.28, ease: cubicBezier(0.22, 1, 0.36, 1) }}
             className="card p-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-text-tertiary">{card.label}</p>
-                <p className="mt-1.5 text-xl font-bold tracking-tight text-text-primary">{card.value}</p>
+                <p className="text-xs font-medium text-text-tertiary mb-1.5">{card.label}</p>
+                <p className="mt-1.5 font-mono text-xl font-bold tracking-tight tabular-nums text-text-primary">{card.formatted}</p>
                 {card.change && (
-                  <div className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold ${card.changePositive ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  <div className={`mt-2 inline-flex items-center gap-1 text-sm font-bold tabular-nums ${card.changePositive ? 'text-success-900 dark:text-success-600' : 'text-error-900 dark:text-error-600'}`}>
+                    <span className="sr-only">{card.changePositive ? 'increased' : 'decreased'}</span>
                     {card.changePositive ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
                     {card.change} vs last month
                   </div>

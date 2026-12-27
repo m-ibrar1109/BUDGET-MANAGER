@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Sparkles, StickyNote, CalendarDays } from 'lucide-react'
+import { Plus, StickyNote, CalendarDays } from 'lucide-react'
 import { useApp } from '../AppContext'
 import { categories } from '../data/categories'
 import { getSuggestedCategory } from '../utils/categorizer'
 import type { TransactionType } from '../types'
 import { todayISO } from '../utils/format'
 
-export function AddTransactionForm() {
+export function AddTransactionForm({ onAdded }: { onAdded?: (message: string) => void } = {}) {
   const { setTransactions, currency } = useApp()
 
   const [title, setTitle] = useState('')
@@ -61,6 +61,7 @@ export function AddTransactionForm() {
     }
     setTransactions((prev) => [tx, ...prev])
     reset()
+    onAdded?.(`${type === 'income' ? 'Income' : 'Expense'} added`)
   }
 
   const categoryObj = categories.find((c) => c.id === category)
@@ -88,9 +89,9 @@ export function AddTransactionForm() {
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 type === t
                   ? t === 'expense'
-                    ? 'bg-rose-500 text-white shadow-sm'
-                    : 'bg-emerald-500 text-white shadow-sm'
-                  : 'text-text-secondary hover:text-text-primary'
+                    ? 'bg-error-50 text-error-900 dark:text-error-600'
+                    : 'bg-success-50 text-success-900 dark:text-success-600'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-soft/60'
               }`}
             >
               {t === 'expense' ? 'Expense' : 'Income'}
@@ -120,7 +121,7 @@ export function AddTransactionForm() {
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0.00"
-            className="input"
+            className="input font-mono tabular-nums"
             required
           />
         </div>
@@ -150,7 +151,6 @@ export function AddTransactionForm() {
                   exit={{ opacity: 0, scale: 0.8 }}
                   className="chip chip-auto"
                 >
-                  <Sparkles size={10} />
                   Auto-detected
                 </motion.span>
               )}
@@ -178,7 +178,7 @@ export function AddTransactionForm() {
             ))}
           </select>
           {showAutoPill && suggestion?.matched && (
-            <p className="mt-1.5 text-[11px] text-text-tertiary">
+            <p className="mt-1.5 text-xs text-text-tertiary">
               Matched “{suggestion.matched}” → {categoryObj?.name}
             </p>
           )}

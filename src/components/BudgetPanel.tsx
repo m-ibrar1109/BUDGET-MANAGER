@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, cubicBezier } from 'framer-motion'
 import { Target, Pencil, Plus, X, AlertTriangle } from 'lucide-react'
 import { useApp } from '../AppContext'
 import { categories } from '../data/categories'
 import { formatCurrency } from '../utils/format'
 
-export function BudgetPanel() {
+export function BudgetPanel({ onSaved }: { onSaved?: (message: string) => void } = {}) {
   const { transactions, budgets, setBudgets, currency } = useApp()
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState<number>(0)
@@ -31,15 +31,15 @@ export function BudgetPanel() {
   const categoryBudgets = budgets.filter((b) => b.category !== null)
 
   const colorForPercent = (pct: number) => {
-    if (pct >= 1) return 'bg-rose-500'
-    if (pct >= 0.8) return 'bg-amber-500'
-    return 'bg-emerald-500'
+    if (pct >= 1) return 'bg-error-500'
+    if (pct >= 0.8) return 'bg-warning-500'
+    return 'bg-success-500'
   }
 
   const textColorForPercent = (pct: number) => {
-    if (pct >= 1) return 'text-rose-600'
-    if (pct >= 0.8) return 'text-amber-600'
-    return 'text-emerald-600'
+    if (pct >= 1) return 'text-error-900 dark:text-error-500'
+    if (pct >= 0.8) return 'text-warning-900 dark:text-warning-500'
+    return 'text-success-900 dark:text-success-600'
   }
 
   const startEdit = (b: { id: string; limit: number }) => {
@@ -50,6 +50,7 @@ export function BudgetPanel() {
   const saveEdit = (id: string) => {
     setBudgets((prev) => prev.map((b) => (b.id === id ? { ...b, limit: draft } : b)))
     setEditing(null)
+    onSaved?.('Budget saved')
   }
 
   const addBudget = () => {
@@ -60,10 +61,12 @@ export function BudgetPanel() {
     setBudgets((prev) => [...prev, { id: `budget-${newCat}-${Date.now()}`, category: newCat, limit, period: 'monthly' }])
     setNewLimit('')
     setShowAdd(false)
+    onSaved?.('Budget added')
   }
 
   const removeBudget = (id: string) => {
     setBudgets((prev) => prev.filter((b) => b.id !== id))
+    onSaved?.('Budget removed')
   }
 
   const overallPct = overallBudget ? totalSpent / overallBudget.limit : 0
@@ -99,7 +102,7 @@ export function BudgetPanel() {
                 placeholder="Limit"
                 value={newLimit}
                 onChange={(e) => setNewLimit(e.target.value)}
-                className="input sm:w-32"
+                className="input sm:w-32 font-mono tabular-nums"
               />
               <button onClick={addBudget} className="btn btn-primary btn-sm">Add</button>
               <button onClick={() => setShowAdd(false)} className="btn btn-ghost btn-sm">
@@ -115,7 +118,7 @@ export function BudgetPanel() {
         <div className="mb-5 rounded-2xl border border-card-border bg-surface-soft p-4">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Target size={15} className="text-sapphire-500" />
+              <Target size={15} className="text-accent-500" />
               <span className="text-sm font-semibold text-text-primary">Total Monthly Budget</span>
             </div>
             <div className="flex items-center gap-2">
@@ -125,13 +128,13 @@ export function BudgetPanel() {
                     type="number"
                     value={draft}
                     onChange={(e) => setDraft(parseFloat(e.target.value) || 0)}
-                    className="input w-28 py-1 text-xs"
+                    className="input w-28 py-1 text-xs font-mono tabular-nums"
                   />
                   <button onClick={() => saveEdit(overallBudget.id)} className="btn btn-primary btn-sm">Save</button>
                 </>
               ) : (
                 <>
-                  <span className="text-xs text-text-tertiary">
+                  <span className="font-mono text-xs tabular-nums text-text-tertiary">
                     {formatCurrency(totalSpent, currency)} / {formatCurrency(overallBudget.limit, currency)}
                   </span>
                   <button onClick={() => startEdit(overallBudget)} className="btn btn-ghost btn-sm">
@@ -146,23 +149,23 @@ export function BudgetPanel() {
               className={`progress-fill ${colorForPercent(overallPct)}`}
               initial={{ scaleX: 0 }}
               animate={{ scaleX: Math.min(1, overallPct) }}
-              transition={{ duration: 0.6, ease: 'easeOut' }}
+              transition={{ duration: 0.24, ease: cubicBezier(0.22, 1, 0.36, 1) }}
             />
           </div>
           <div className="mt-2 flex items-center justify-between text-xs">
-            <span className={`font-semibold ${textColorForPercent(overallPct)}`}>
+            <span className={`font-semibold tabular-nums ${textColorForPercent(overallPct)}`}>
               {Math.round(overallPct * 100)}% used
             </span>
-            <span className="text-text-tertiary">
+            <span className="font-mono tabular-nums text-text-tertiary">
               Remaining: {formatCurrency(Math.max(0, overallBudget.limit - totalSpent), currency)}
             </span>
           </div>
-          {overallPct >= 0.8 && (
-            <div className={`mt-3 flex items-center gap-2 rounded-xl p-2.5 text-xs font-medium ${
-              overallPct >= 1
-                ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300'
-                : 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'
-            }`}>
+              {overallPct >= 0.8 && (
+                <div className={`mt-3 flex items-center gap-2 rounded-xl p-2.5 text-xs font-medium ${
+                  overallPct >= 1
+                    ? 'bg-error-50 text-error-900 dark:bg-error-500/10 dark:text-error-500'
+                    : 'bg-warning-50 text-warning-900 dark:bg-warning-500/10 dark:text-warning-500'
+                }`}>
               <AlertTriangle size={13} />
               {overallPct >= 1 ? 'You have exceeded your monthly budget.' : 'You are approaching your monthly budget limit.'}
             </div>
@@ -193,19 +196,19 @@ export function BudgetPanel() {
                         type="number"
                         value={draft}
                         onChange={(e) => setDraft(parseFloat(e.target.value) || 0)}
-                        className="input w-24 py-1 text-xs"
+                        className="input w-24 py-1 text-xs font-mono tabular-nums"
                       />
                       <button onClick={() => saveEdit(b.id)} className="btn btn-primary btn-sm">Save</button>
                     </>
                   ) : (
                     <>
-                      <span className="text-[11px] text-text-tertiary">
+                      <span className="font-mono text-xs tabular-nums text-text-tertiary">
                         {formatCurrency(spent, currency)} / {formatCurrency(b.limit, currency)}
                       </span>
                       <button onClick={() => startEdit(b)} className="btn btn-ghost btn-sm">
                         <Pencil size={11} />
                       </button>
-                      <button onClick={() => removeBudget(b.id)} className="btn btn-ghost btn-sm text-rose-500">
+                      <button onClick={() => removeBudget(b.id)} className="btn btn-ghost btn-sm text-error-500">
                         <X size={11} />
                       </button>
                     </>
@@ -217,13 +220,13 @@ export function BudgetPanel() {
                   className={`progress-fill ${colorForPercent(pct)}`}
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: Math.min(1, pct) }}
-                  transition={{ duration: 0.6, ease: 'easeOut' }}
+                  transition={{ duration: 0.24, ease: cubicBezier(0.22, 1, 0.36, 1) }}
                 />
               </div>
-              <div className="mt-1.5 flex items-center justify-between text-[11px]">
+              <div className="mt-1.5 flex items-center justify-between text-xs tabular-nums">
                 <span className={`font-semibold ${textColorForPercent(pct)}`}>{Math.round(pct * 100)}%</span>
                 {pct >= 0.8 && (
-                  <span className={pct >= 1 ? 'text-rose-600' : 'text-amber-600'}>
+                  <span className={pct >= 1 ? 'text-error-900 dark:text-error-500' : 'text-warning-900 dark:text-warning-500'}>
                     {pct >= 1 ? 'Over limit' : 'Near limit'}
                   </span>
                 )}
